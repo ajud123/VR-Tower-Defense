@@ -16,7 +16,12 @@ const TEAL_HUES := Vector2(125.0, 190.0)
 const GREEN_SHIFT := -40.0
 
 ## Control points (X, Z) for the meandering gravel walkway through the park.
+## Both ends run far past the fog (fully thick by ~38 m) so the path fades
+## away into the distance instead of stopping where you can see it.
 const PATH_POINTS := [
+	Vector2(-75.0, 10.4),
+	Vector2(-60.0, 9.6),
+	Vector2(-45.0, 8.7),
 	Vector2(-32.0, 7.5),
 	Vector2(-22.0, 6.2),
 	Vector2(-13.5, 4.7),
@@ -26,7 +31,13 @@ const PATH_POINTS := [
 	Vector2(13.0, 3.75),
 	Vector2(21.5, 2.1),
 	Vector2(32.0, 0.5),
+	Vector2(45.0, -0.9),
+	Vector2(60.0, -1.8),
+	Vector2(75.0, -2.4),
 ]
+## Bushes and flowers only line the walkway this far out; past it they'd be
+## lost in the fog and only cost draw calls.
+const FOLIAGE_REACH := 32.0
 const PATH_HALF_WIDTH := 1.05
 const CURB_WIDTH := 0.14
 ## Kept very close to Y=0 (strictly below the Y=0.005 ground collision plane)
@@ -135,6 +146,8 @@ func _build_pathside_foliage() -> void:
 	# Line both sides of the winding walkway with cozy clusters.
 	for i in range(4, _samples.size() - 4, 3):
 		var p: Vector2 = _samples[i]
+		if absf(p.x) > FOLIAGE_REACH:
+			continue
 		var tang: Vector2 = (_samples[i + 1] - _samples[i - 1]).normalized()
 		var norm := Vector2(-tang.y, tang.x)
 		for side: float in [-1.0, 1.0]:
