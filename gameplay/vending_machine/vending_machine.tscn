@@ -47,6 +47,15 @@ emission = Color(0.05, 0.25, 0.12, 1)
 material = SubResource("StandardMaterial3D_screen")
 size = Vector3(0.22, 0.28, 0.02)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mount"]
+albedo_color = Color(0.25, 0.25, 0.28, 1)
+metallic = 0.7
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_mount"]
+material = SubResource("StandardMaterial3D_mount")
+size = Vector3(0.05, 0.14, 0.14)
+
 [sub_resource type="BoxMesh" id="BoxMesh_slot"]
 material = SubResource("StandardMaterial3D_inside")
 size = Vector3(0.3, 0.1, 0.04)
@@ -102,5 +111,9 @@ mesh = SubResource("BoxMesh_slot")
 [node name="Output" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.42, 0.32)
 
+[node name="LeverMount" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.0, 0.12)
+mesh = SubResource("BoxMesh_mount")
+
 [node name="Lever" parent="." instance=ExtResource("2_lever")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.43, 1.0, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 1.0, 0.12)

@@ -41,12 +41,13 @@ const DEATH_SMOKE := Color(0.85, 0.85, 0.85, 0.8)
 
 var max_health: float
 var health: float
-var speed: float
-var reward: int
-## Multiplies all damage this enemy takes.
-var damage_taken: float = 1.0
-## Extra damage taken while slowed (0.5 = +50%), from the Shatter card.
-var shatter: float = 0.0
+
+## The player's cards. Read live, so equipping or removing an enemy card
+## also changes enemies already on the board.
+var _upgrades: Upgrades
+## Max health from wave scaling alone, before cards.
+var _wave_health: float = 0.0
+var _speed_scale: float = 1.0
 
 var _dead := false
 var _burn_dps: float = 0.0
@@ -64,21 +65,21 @@ var _last_position: Vector3
 @onready var _fill_width: float = _health_fill.scale.x
 
 
-## Applies wave scaling and active cards. Call before adding to the tree.
+## Applies wave scaling and hooks up the player's cards. Call before adding
+## to the tree.
 func setup(health_scale: float, speed_scale: float, upgrades: Upgrades) -> void:
-	var mult := func(stat: String) -> float:
-		return upgrades.multiplier("enemy", kind, stat) if upgrades else 1.0
-	max_health = base_health * health_scale * mult.call("health")
-	speed = base_speed * speed_scale * mult.call("speed")
-	reward = roundi(base_reward * mult.call("reward"))
-	damage_taken = mult.call("damage_taken")
-	shatter = upgrades.bonus("enemy", kind, "shatter") if upgrades else 0.0
+	_upgrades = upgrades
+	_wave_health = base_health * health_scale
+	_speed_scale = speed_scale
+	max_health = _wave_health * _mult("health")
 
 
 func _ready() -> void:
-	if max_health <= 0.0:
+	if _wave_health <= 0.0:
 		setup(1.0, 1.0, null)
 	health = max_health
+	if _upgrades:
+		_upgrades.changed.connect(_on_cards_changed)
 	add_to_group("enemies")
 	_tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -103,7 +104,7 @@ func _process(delta: float) -> void:
 	if _dead:
 		return
 	var slowed := _slow_time > 0.0
-	var current_speed := speed * (1.0 - _slow if slowed else 1.0)
+	var current_speed := get_speed() * (1.0 - _slow if slowed else 1.0)
 	progress += current_speed * delta
 	if progress_ratio >= 1.0:
 		_dead = true
@@ -128,17 +129,28 @@ func is_dead() -> bool:
 	return _dead
 
 
+## Metres per second along the path, wave scaling and cards included.
+func get_speed() -> float:
+	return base_speed * _speed_scale * _mult("speed")
+
+
+## Gold paid out when killed, cards included.
+func get_reward() -> int:
+	return roundi(base_reward * _mult("reward"))
+
+
 ## `source` is the kind of tower that dealt it ("archer", ...), for
 ## resistances; burns and other effects pass "".
 func take_damage(amount: float, source: String = "") -> void:
 	if _dead:
 		return
+	var shatter := _upgrades.bonus("enemy", kind, "shatter") if _upgrades else 0.0
 	var slowed_extra := 1.0 + shatter if _slow_time > 0.0 else 1.0
-	health -= amount * damage_taken * slowed_extra * resistances.get(source, 1.0)
+	health -= amount * _mult("damage_taken") * slowed_extra * resistances.get(source, 1.0)
 	_update_health_bar()
 	if health <= 0.0:
 		_dead = true
-		died.emit(reward)
+		died.emit(get_reward())
 		_die()
 
 
@@ -148,7 +160,6 @@ func ignite(damage_per_second: float, duration: float) -> void:
 	_burn_time = maxf(_burn_time, duration)
 
 
-## Slows the enemy by a fraction (0.4 = 40% slower). The strongest slow wins.
 ## Pushes it back along the path by `distance` metres. Bosses (anything
 ## costing more than one life) stand their ground.
 func knock_back(distance: float) -> void:
@@ -157,9 +168,26 @@ func knock_back(distance: float) -> void:
 	progress = maxf(progress - distance, 0.0)
 
 
+## Slows the enemy by a fraction (0.4 = 40% slower). The strongest slow wins.
 func chill(fraction: float, duration: float) -> void:
 	_slow = maxf(fraction, _slow if _slow_time > 0.0 else 0.0)
 	_slow_time = maxf(_slow_time, duration)
+
+
+## A health card equipped or removed: keep the same fraction of health.
+func _on_cards_changed() -> void:
+	if _dead:
+		return
+	var new_max := _wave_health * _mult("health")
+	if is_equal_approx(new_max, max_health):
+		return
+	health *= new_max / max_health
+	max_health = new_max
+	_update_health_bar()
+
+
+func _mult(stat: String) -> float:
+	return _upgrades.multiplier("enemy", kind, stat) if _upgrades else 1.0
 
 
 func _update_health_bar() -> void:

@@ -46,6 +46,7 @@ func _process(_delta: float) -> void:
 		_screen.modulate = Color(1, 0.75, 0.4)
 	elif game.upgrades.unowned_cards().is_empty():
 		_screen.text = "SOLD OUT"
+		_screen.modulate = Color(1, 0.75, 0.4)
 	else:
 		_screen.text = "RANDOM CARD\n%d gold\n\nPull the lever!" % price
 		_screen.modulate = Color.WHITE if game.can_afford(price) else Color(1, 0.5, 0.45)

@@ -21,12 +21,12 @@ var _fired := false
 
 
 func _process(delta: float) -> void:
-	if is_instance_valid(_hand):
+	var held := is_instance_valid(_hand)
+	if held:
 		_amount = clampf((_grab_height - _hand.global_position.y) / pull_distance, 0.0, 1.0)
-	elif not _auto_pulling:
-		_amount = move_toward(_amount, 0.0, return_speed * delta)
-	rotation.x = deg_to_rad(pull_angle_degrees) * _amount
 
+	# Checked before springing back: a click's tween ends at exactly 1.0, and
+	# one frame of spring-back would drop it under the threshold at low FPS.
 	if _amount >= 0.97 and not _fired:
 		_fired = true
 		Audio.play_3d("lever_clunk", global_position)
@@ -35,10 +35,14 @@ func _process(delta: float) -> void:
 		_fired = false
 		Audio.play_3d("lever_spring", global_position)
 
+	if not held and not _auto_pulling:
+		_amount = move_toward(_amount, 0.0, return_speed * delta)
+	rotation.x = deg_to_rad(pull_angle_degrees) * _amount
+
 
 func interact(_point: Vector3 = Vector3.ZERO) -> void:
-	# Only from rest, so every click is one full pull.
-	if _hand or _auto_pulling or _amount > 0.0:
+	# Once it has sprung most of the way back, so every click is one full pull.
+	if _hand or _auto_pulling or _fired:
 		return
 	_auto_pulling = true
 	var tween := create_tween()
