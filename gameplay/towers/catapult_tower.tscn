@@ -10,7 +10,7 @@ script = ExtResource("1_tower")
 display_name = "Catapult"
 kind = "catapult"
 cost = 200
-attack_range = 0.48
+attack_range = 0.4
 bonus_damage_vs = Dictionary[String, float]({
 "skeleton": 1.5
 })

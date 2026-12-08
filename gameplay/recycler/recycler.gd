@@ -7,7 +7,7 @@ extends StaticBody3D
 ## - In VR: grab a card and drop it directly into the top hopper chute.
 ## - The twin shredder drums spin up, chewing through the card with grinding sparks
 ##   and paper shreds.
-## - Pays out the gold you spent on the card (100% refund by default) with a floating text banner.
+## - Pays out part of the gold you spent on the card (60% by default) with a floating text banner.
 ## - Steps the vending machine's price back down so you can pull again at the same price.
 ## - Returns the card to the unowned card pool, updating the vending machine display.
 
@@ -20,8 +20,9 @@ const SHRED_AUDIO_PATH := "res://assets/audio/machines/recycler_shred.ogg"
 @export var game: GameState
 @export var station: CardStation
 @export var vending_machine: Node3D
-## Fraction of the card's purchase price refunded (1.0 = 100% full refund).
-@export var refund_ratio: float = 1.0
+## Fraction of the card's purchase price refunded. Below 1.0 so re-rolling
+## for the best cards isn't free.
+@export var refund_ratio: float = 0.6
 
 @onready var _model: Node3D = $Model
 @onready var _cyl1: Node3D = $Model/Cylinder

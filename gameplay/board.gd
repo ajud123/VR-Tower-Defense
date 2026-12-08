@@ -147,9 +147,15 @@ func tower_at(cell: Vector2i) -> Node3D:
 	return _towers.get(cell)
 
 
-## How many towers of a kind ("archer", ...) are on the board.
+## How many towers of a kind ("archer", ...) are on the board, counting
+## each upgrade level as one (a level 3 tower counts 3).
 func count_towers(kind: String) -> int:
-	return _towers.values().filter(func(tower: Node3D) -> bool: return tower.get("kind") == kind).size()
+	var total := 0
+	for tower: Node3D in _towers.values():
+		if tower.get("kind") == kind:
+			var level: Variant = tower.get("level")
+			total += level if level != null else 1
+	return total
 
 
 ## Whether at least one tower is standing on the board.

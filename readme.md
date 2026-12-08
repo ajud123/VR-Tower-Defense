@@ -52,27 +52,29 @@ and starting time of day (`randomize_start_time` on `DayNightCycle`).
 ## How a game plays (current build)
 
 - 20 scripted waves come down the path (the status sign shows each wave's
-  name). Enemies also get 10% more health every wave (25% from wave 6).
+  name). Enemies also get 10% more health every wave (28% from wave 6).
   - **Orc**: the basic enemy.
   - **Zombie** (tank): slow, lots of HP, more gold.
   - **Ghost**: fast and fragile.
   - **Skeleton**: armoured, takes half damage from arrows.
   - **Vampire** (boss, waves 10 and 20): huge HP, heals over time, and costs
-    3 lives if it reaches the castle.
+    3 lives if it reaches the castle. Boss waves come with a big escort and
+    are the hardest wave so far.
 - Waves are a table at the top of `gameplay/wave_spawner.gd`: each wave is a
   name and groups like `["ghost", 8, 0.5]` (8 ghosts, 0.5 s apart).
 - Each enemy that reaches the castle costs a life. At 0 lives it's game over;
   clearing all 20 waves wins. Press the green START button on the table to
   begin waves, and use RESTART on the table to reset at any time.
-- Killing enemies earns gold, and clearing a wave pays a bonus (30 + 10 per wave).
+- Killing enemies earns a little gold, but most of it comes from clearing a
+  wave (40 + 8 per wave), so shopping happens between waves.
   Gold buys towers from the shop tray (hover one to see its stats):
   Archer (60, fast single shots), Cannon (100, slow splash), Mage (150, long
-  range, 1.5x damage vs zombies and vampires) and Catapult (200, covers the
-  whole board, slow, boulders with the same splash as the cannon, 1.5x damage
+  range, 1.5x damage vs zombies and vampires) and Catapult (200, longest
+  range, slow, boulders with the same splash as the cannon, 1.5x damage
   vs skeletons).
-- Every tower of a kind you already have makes the next one of that kind
-  cost 35% more (the price tag shows the current price), so mixing tower
-  types is cheaper. Selling one with the hammer brings the price back down.
+- Every tower of a kind you already have, and every upgrade level on one,
+  makes the next one (or the next upgrade) of that kind cost 35% more (the
+  price tag shows the current price), so mixing tower types is cheaper. Selling one with the hammer brings the price back down.
 - Towers can be built on free grass tiles, or stacked on top of an existing tower of the same type to upgrade it (up to Level 3). Each upgrade increases damage (+75%), fire rate (+20%), and range (+15%), physically adds an extra floor/tier to the tower model, and raises its turret. When sold, the hammer refunds 70% of the total gold invested across all upgrades.
 - Each shop tower has a price tag in front of it (red when you can't afford
   it). The board behind the tray shows the stats of the tower you're
@@ -91,8 +93,8 @@ and starting time of day (`randomize_start_time` on `DayNightCycle`).
 **Cards (upgrades)**
 - The CARD-O-MATIC vending machine behind the bench opens at wave 2. Pull its
   lever (grab and pull down in VR, click on desktop) to buy a random card you
-  don't own yet: 100 gold, +150 for each card after that.
-- 26 cards: 12 common, 10 rare, 4 epic. Besides plain stat boosts, some
+  don't own yet: 100 gold, +100 for each card after that.
+- 26 cards: 9 common, 13 rare, 4 epic. Besides plain stat boosts, some
   change what a tower does: fire or frost shots, armour-piercing arrows,
   boulders that knock enemies back, Shatter (slowed enemies take +50%), and
   the epics Chain Lightning, Multishot, Cluster Bombs and Weakened Horde.
@@ -119,7 +121,7 @@ and starting time of day (`randomize_start_time` on `DayNightCycle`).
 
 **Scrapping cards (the Recycler)**
 - Standing right next to the vending machine is the card Recycler. If you pull a card you don't need or want your money back to re-roll, feed it into the recycler to shred it and get your gold back.
-- **Refund & Price Stepping:** Pays out 100% of the gold you spent on that card, returns the card back into the vending machine's unowned card pool (updating its display), and steps the vending machine's price back down by 150 gold so your next pull doesn't suffer an inflation penalty.
+- **Refund & Price Stepping:** Pays out 60% of the gold you spent on that card (so re-rolling isn't free), returns the card back into the vending machine's unowned card pool (updating its display), and steps the vending machine's price back down by 100 gold so your next pull doesn't suffer an inflation penalty.
 - **Visuals:** The twin shredder drums accelerate from idle into high gear, chewing the card down into the chute with grinding sparks and paper scraps matching the card's color, finishing with a golden payout burst and a floating refund indicator (`+XXX GOLD`).
 - **VR:** Grab any card and drop or toss it directly into the top hopper chute.
 - **Desktop:** Click a card to pick it up, then click the Recycler machine to feed it in.

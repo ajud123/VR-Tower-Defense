@@ -26,7 +26,7 @@ script = ExtResource("1_enemy")
 kind = "blob"
 base_health = 6.0
 base_speed = 0.055
-base_reward = 4
+base_reward = 2
 
 [node name="Body" parent="." instance=ExtResource("2_model")]
 transform = Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 0, 0, 0)

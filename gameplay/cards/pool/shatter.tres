@@ -5,10 +5,11 @@
 [resource]
 script = ExtResource("1_card")
 title = "Shatter"
-description = "Slowed enemies take 50% more damage from everything."
+description = "Mage shots chill enemies (20% slower), and slowed enemies take 50% more damage from everything."
 rarity = 1
 color = Color(0.4, 0.8, 0.95, 1)
 multipliers = Dictionary[String, float]({})
 bonuses = Dictionary[String, float]({
-"enemy.shatter": 0.5
+"enemy.shatter": 0.5,
+"mage.slow": 0.2
 })

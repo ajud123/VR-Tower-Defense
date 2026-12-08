@@ -17,7 +17,7 @@ const MIN_COMMON_WEIGHT := 1.0
 @export var opens_at_wave: int = 2
 @export var price: int = 100
 ## How much the price goes up after each card.
-@export var price_step: int = 150
+@export var price_step: int = 100
 
 @onready var _screen: Label3D = $Screen/Text
 @onready var _output: Node3D = $Output
@@ -94,8 +94,12 @@ func _play_rarity_chime(rarity: Card.Rarity) -> void:
 
 
 ## Refunds a card: steps the machine's price back down and refreshes the showcase display.
-func refund_card(_card_view: CardView = null) -> void:
+## A recycled common no longer counts towards the commons-in-a-row grace, so
+## pulling and shredding commons can't farm rares.
+func refund_card(card_view: CardView = null) -> void:
 	price = maxi(price - price_step, _base_price)
+	if card_view and card_view.card and card_view.card.rarity == Card.Rarity.COMMON:
+		_commons_in_a_row = maxi(_commons_in_a_row - 1, 0)
 	_build_display()
 
 

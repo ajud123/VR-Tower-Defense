@@ -12,27 +12,28 @@ const ENEMIES := {
 }
 ## Each wave has a name (shown on the status sign) and groups that come one
 ## after another: [enemy, count] or [enemy, count, seconds between them].
+## Boss waves are the hardest wave so far: the vampires come with an escort.
 const WAVES := [
-	{"name": "Scouts", "groups": [["orc", 8]]},
-	{"name": "Big guys", "groups": [["orc", 8], ["zombie", 2, 1.8]]},
-	{"name": "Warband", "groups": [["orc", 14, 0.8]]},
-	{"name": "Ghost rush", "groups": [["orc", 6], ["ghost", 8, 0.5]]},
-	{"name": "Zombie wall", "groups": [["zombie", 5, 1.6], ["orc", 8, 0.8]]},
-	{"name": "Bone army", "groups": [["skeleton", 10, 0.9]]},
-	{"name": "Mixed raid", "groups": [["orc", 8, 0.8], ["ghost", 6, 0.5], ["zombie", 3, 1.6]]},
-	{"name": "Swarm", "groups": [["ghost", 18, 0.35]]},
-	{"name": "Rattling dead", "groups": [["zombie", 4, 1.5], ["skeleton", 10, 0.8]]},
-	{"name": "BOSS: The Count", "groups": [["orc", 10, 0.8], ["vampire", 1], ["skeleton", 6, 0.9]]},
-	{"name": "Second wind", "groups": [["orc", 20, 0.6], ["zombie", 4, 1.4]]},
-	{"name": "Haunting", "groups": [["ghost", 14, 0.4], ["skeleton", 8, 0.8]]},
-	{"name": "Heavy march", "groups": [["zombie", 10, 1.3]]},
-	{"name": "Ambush", "groups": [["skeleton", 10, 0.7], ["ghost", 12, 0.35]]},
-	{"name": "Bone legion", "groups": [["skeleton", 22, 0.6]]},
-	{"name": "Blitz", "groups": [["ghost", 30, 0.3]]},
-	{"name": "The horde", "groups": [["orc", 25, 0.5], ["zombie", 8, 1.2]]},
-	{"name": "Nightfall", "groups": [["zombie", 8, 1.2], ["skeleton", 12, 0.6], ["ghost", 12, 0.35]]},
-	{"name": "Last stand", "groups": [["orc", 20, 0.5], ["skeleton", 15, 0.6], ["zombie", 10, 1.0]]},
-	{"name": "BOSS: Vampire lords", "groups": [["skeleton", 10, 0.7], ["vampire", 2, 6.0], ["ghost", 16, 0.35]]},
+	{"name": "Scouts", "groups": [["orc", 10]]},
+	{"name": "Big guys", "groups": [["orc", 10], ["zombie", 3, 1.8]]},
+	{"name": "Warband", "groups": [["orc", 18, 0.8]]},
+	{"name": "Ghost rush", "groups": [["orc", 8], ["ghost", 10, 0.5]]},
+	{"name": "Zombie wall", "groups": [["zombie", 6, 1.6], ["orc", 10, 0.8]]},
+	{"name": "Bone army", "groups": [["skeleton", 13, 0.9]]},
+	{"name": "Mixed raid", "groups": [["orc", 10, 0.8], ["ghost", 8, 0.5], ["zombie", 4, 1.6]]},
+	{"name": "Swarm", "groups": [["ghost", 24, 0.35]]},
+	{"name": "Rattling dead", "groups": [["zombie", 5, 1.5], ["skeleton", 13, 0.8]]},
+	{"name": "BOSS: The Count", "groups": [["orc", 14, 0.7], ["zombie", 3, 1.5], ["vampire", 1], ["skeleton", 8, 0.8], ["orc", 10, 0.6]]},
+	{"name": "Second wind", "groups": [["orc", 26, 0.6], ["zombie", 5, 1.4]]},
+	{"name": "Haunting", "groups": [["ghost", 18, 0.4], ["skeleton", 10, 0.8]]},
+	{"name": "Heavy march", "groups": [["zombie", 13, 1.3]]},
+	{"name": "Ambush", "groups": [["skeleton", 13, 0.7], ["ghost", 16, 0.35]]},
+	{"name": "Bone legion", "groups": [["skeleton", 28, 0.6]]},
+	{"name": "Blitz", "groups": [["ghost", 38, 0.3]]},
+	{"name": "The horde", "groups": [["orc", 32, 0.5], ["zombie", 10, 1.2]]},
+	{"name": "Nightfall", "groups": [["zombie", 10, 1.2], ["skeleton", 15, 0.6], ["ghost", 15, 0.35]]},
+	{"name": "Last stand", "groups": [["orc", 25, 0.5], ["skeleton", 19, 0.6], ["zombie", 13, 1.0]]},
+	{"name": "BOSS: Vampire lords", "groups": [["orc", 20, 0.5], ["zombie", 6, 1.2], ["vampire", 2, 5.0], ["skeleton", 14, 0.6], ["ghost", 18, 0.35]]},
 ]
 const DEFAULT_SPACING := 1.1
 ## Pause between one group of a wave and the next.
@@ -45,16 +46,16 @@ const GROUP_PAUSE := 2.0
 @export var ready_wave_delay: float = 3.0
 @export var time_between_waves: float = 10.0
 ## Extra enemy health per wave after the first (0.1 = +10% each wave).
-## Kept low: towers don't get stronger by themselves, only cards do.
 @export var health_growth: float = 0.1
 ## From this wave on, health grows by late_health_growth per wave instead.
 @export var late_from_wave: int = 6
-@export var late_health_growth: float = 0.25
+@export var late_health_growth: float = 0.28
 ## Extra enemy speed per wave after the first.
 @export var speed_growth: float = 0.03
-## Gold paid for clearing a wave: base + growth * wave number.
-@export var wave_clear_bonus: int = 30
-@export var wave_clear_bonus_growth: int = 10
+## Gold paid for clearing a wave: base + growth * wave number. Most of the
+## income comes from here rather than kills, so players shop between waves.
+@export var wave_clear_bonus: int = 40
+@export var wave_clear_bonus_growth: int = 8
 
 ## [enemy scene, seconds to wait before spawning it] for the running wave.
 var _queue: Array = []
