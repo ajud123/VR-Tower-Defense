@@ -304,12 +304,13 @@ func _physics_process(delta):
 				color = cant_teleport_color
 
 			# check our axis to see if we need to rotate
-			teleport_rotation += (delta * _controller.get_vector2(rotation_action).x * -4.0)
+			if not rotation_action.is_empty():
+				teleport_rotation += (delta * _controller.get_vector2(rotation_action).x * -4.0)
 
 			# update target and colour
 			var target_basis := Basis()
 			target_basis.y = normal
-			target_basis.x = teleport_global_transform.basis.x.slide(normal).normalized()
+			target_basis.x = player_body.global_transform.basis.x.slide(normal).normalized()
 			target_basis.z = target_basis.x.cross(target_basis.y)
 
 			target_basis = target_basis.rotated(normal, teleport_rotation)
@@ -329,9 +330,12 @@ func _physics_process(delta):
 
 			# Make our target using the players up vector
 			var new_transform := last_target_transform
-			new_transform.basis.y = player_body.up_player
-			new_transform.basis.x = new_transform.basis.y.cross(new_transform.basis.z).normalized()
-			new_transform.basis.z = new_transform.basis.x.cross(new_transform.basis.y).normalized()
+			if rotation_action.is_empty() or is_zero_approx(teleport_rotation):
+				new_transform.basis = player_body.global_transform.basis
+			else:
+				new_transform.basis.y = player_body.up_player
+				new_transform.basis.x = new_transform.basis.y.cross(new_transform.basis.z).normalized()
+				new_transform.basis.z = new_transform.basis.x.cross(new_transform.basis.y).normalized()
 
 			# Teleport the player
 			player_body.teleport(new_transform)
